@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="Food Ingredient Co-Pilot - Understand what matters in your food, simply and honestly">
+    <meta name="theme-color" content="#3B82F6">
+    <title>Food Ingredient Co-Pilot</title>
+    <link rel="manifest" href="manifest.json">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #FAFAFA;
+            color: #111827;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 640px;
+        }
+
+        /* HOME SCREEN NEW DESIGN */
+        .home-screen {
+            text-align: center;
+            transition: opacity 0.3s ease;
+        }
+
+        .icon-box {
+            width: 64px;
+            height: 64px;
+            background: #EFF6FF;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 32px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        }
+
+        .icon-box span,
+        .icon-box svg {
+            color: #3B82F6;
+        }
+
+        h1 {
+            font-size: 32px;
+            font-weight: 700;
+            color: #111827;
+            margin-bottom: 12px;
+            letter-spacing: -0.02em;
+        }
+
+        .subtitle {
+            font-size: 18px;
+            color: #6B7280;
+            margin-bottom: 40px;
+            font-weight: 400;
+        }
+
+        .input-wrapper {
+            background: white;
+            border: 1px solid #E5E7EB;
+            border-radius: 12px;
+            padding: 16px;
+            box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            margin-bottom: 24px;
+            transition: all 0.2s ease;
+            position: relative;
+        }
+
+        .input-wrapper:focus-within {
+            border-color: #93C5FD;
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+        }
+
+        textarea {
+            width: 100%;
+            border: none;
+            resize: none;
+            font-family: inherit;
+            font-size: 16px;
+            color: #374151;
+            min-height: 120px;
+            outline: none;
+            background: transparent;
+        }
+
+        textarea::placeholder {
+            color: #9CA3AF;
+        }
+
+        .input-tools {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 10px;
+            border-top: 1px solid #F3F4F6;
+            padding-top: 10px;
+        }
+
+        .tool-btn {
+            background: transparent;
+            border: none;
+            color: #6B7280;
+            cursor: pointer;
+            padding: 6px;
+            border-radius: 6px;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .tool-btn:hover {
+            background: #F3F4F6;
+            color: #374151;
+        }
+
+        .tool-btn.recording {
+            color: #EF4444;
+            background: #FEF2F2;
+            animation: pulse 1.5s infinite;
+        }
+
+        .primary-btn {
+            width: 100%;
+            background: #93C5FD;
+            color: white;
+            border: none;
+            padding: 16px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 4px 6px -1px rgba(147, 197, 253, 0.4);
+        }
+
+        .primary-btn:hover {
+            background: #60A5FA;
+            transform: translateY(-1px);
+        }
+
+        .footer-text {
+            margin-top: 32px;
+            color: #D1D5DB;
+            font-size: 13px;
+            font-weight: 500;
+            letter-spacing: 0.02em;
+        }
+
+        /* FILE UPLOAD PREVIEW */
+        .preview-area {
+            text-align: left;
+            margin-bottom: 20px;
+        }
+
+        .file-name {
+            font-size: 13px;
+            color: #4B5563;
+            margin-bottom: 8px;
+            background: #F3F4F6;
+            padding: 4px 8px;
+            border-radius: 4px;
+            display: inline-block;
+        }
+
+        .preview-image {
+            max-width: 100%;
+            max-height: 150px;
+            border-radius: 8px;
+            display: none;
+            border: 1px solid #E5E7EB;
+        }
+
+        .status-text {
+            font-size: 13px;
+            color: #3B82F6;
+            margin-top: 8px;
+            min-height: 20px;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4);
+            }
+
+            50% {
+                box-shadow: 0 0 0 6px rgba(239, 68, 68, 0);
+            }
+        }
+
+        /* LOADING & RESULTS */
+        .loading-screen {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .loading-screen.active {
+            display: block;
+        }
+
+        .spinner {
+            font-size: 32px;
+            margin-bottom: 20px;
+            display: inline-block;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .result-screen {
+            display: none;
+            text-align: left;
+        }
+
+        .result-screen.active {
+            display: block;
+        }
+
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 24px;
+        }
+
+        .nav-btn {
+            background: white;
+            border: 1px solid #E5E7EB;
+            padding: 8px 16px;
+            border-radius: 8px;
+            color: #374151;
+            cursor: pointer;
+            font-weight: 500;
+            transition: background 0.2s;
+        }
+
+        .nav-btn:hover {
+            background: #F9FAFB;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 16px;
+            border: 1px solid #E5E7EB;
+            border-left: 4px solid transparent;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+
+        .card.blue {
+            border-left-color: #3B82F6;
+        }
+
+        .card.yellow {
+            border-left-color: #F59E0B;
+        }
+
+        .card.green {
+            border-left-color: #10B981;
+        }
+
+        .card.purple {
+            border-left-color: #8B5CF6;
+        }
+
+        .card h3 {
+            font-size: 16px;
+            margin-bottom: 12px;
+            color: #111827;
+            font-weight: 600;
+        }
+
+        .card p,
+        .card li {
+            font-size: 15px;
+            color: #4B5563;
+            line-height: 1.6;
+        }
+
+        .card ul {
+            padding-left: 20px;
+            margin: 0;
+        }
+
+        .badge {
+            display: inline-block;
+            background: #F3F4F6;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 13px;
+            margin-right: 6px;
+            margin-bottom: 4px;
+            color: #374151;
+            font-weight: 500;
+        }
+
+        .confidence-text {
+            text-align: center;
+            font-size: 12px;
+            color: #9CA3AF;
+            margin-top: 24px;
+        }
+
+        /* Responsive */
+        @media (max-width: 480px) {
+            h1 {
+                font-size: 28px;
+            }
+
+            .subtitle {
+                font-size: 16px;
+            }
+
+            .container {
+                padding: 16px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <!-- HOME SCREEN -->
+        <div class="home-screen" id="homeScreen">
+
+            <div class="icon-box">
+                <!-- Sparkle Icon -->
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path
+                        d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z" />
+                </svg>
+            </div>
+
+            <h1>Not sure about food ingredients?</h1>
+            <p class="subtitle">I'll explain what actually matters — simply.</p>
+
+            <div class="input-wrapper">
+                <textarea id="foodInput" placeholder="Paste ingredients or type product name..."
+                    onkeypress="handleKeyPress(event)"></textarea>
+
+                <div class="input-tools">
+                    <button class="tool-btn" id="voiceBtn" onclick="startVoiceInput()">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" />
+                            <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+                            <line x1="12" y1="19" x2="12" y2="23" />
+                            <line x1="8" y1="23" x2="16" y2="23" />
+                        </svg>
+                        Voice
+                    </button>
+                    <button class="tool-btn" id="uploadBtn" onclick="document.getElementById('imageUpload').click()">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <path
+                                d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+                            <circle cx="12" cy="13" r="4" />
+                        </svg>
+                        Photo
+                    </button>
+                </div>
+            </div>
+
+            <!-- Hidden File Input -->
+            <input type="file" id="imageUpload" accept="image/*" onchange="handleImageUpload(event)"
+                style="display:none">
+
+            <!-- Preview Area -->
+            <div class="preview-area">
+                <div class="file-name" id="fileName" style="display:none"></div>
+                <img id="previewImage" class="preview-image" alt="Preview">
+                <div class="status-text" id="statusText"></div>
+            </div>
+
+            <button class="primary-btn" onclick="analyzeFood()">Explain for me</button>
+
+            <div class="footer-text">
+                No login • No tracking • Just help
+            </div>
+        </div>
+
+        <!-- LOADING SCREEN -->
+        <div class="loading-screen" id="loadingScreen">
+            <div class="spinner">✨</div>
+            <p id="loadingText">Understanding what matters...</p>
+        </div>
+
+        <!-- RESULT SCREEN -->
+        <div class="result-screen" id="resultScreen">
+            <div class="result-header">
+                <button class="nav-btn" onclick="goBack()">← Back</button>
+                <button class="nav-btn" id="voiceOutputBtn" onclick="speakResult()">🔊 Hear</button>
+            </div>
+            <img id="resultImage" class="image-result"
+                style="display:none; width:100%; border-radius:12px; margin-bottom:16px;">
+            <div id="errorMessage"></div>
+            <div id="resultContent"></div>
+        </div>
+    </div>
+
+    <!-- Tesseract.js for OCR -->
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@4/dist/tesseract.min.js"></script>
+
+    <script>
+        // ===== GLOBALS =====
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        const synth = window.speechSynthesis;
+        let currentAnalysis = null;
+        let uploadedImageFile = null;
+
+        // ===== IMAGE UPLOAD & OCR =====
+        function handleImageUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            uploadedImageFile = file;
+            const fileName = document.getElementById('fileName');
+            const previewImage = document.getElementById('previewImage');
+            const statusText = document.getElementById('statusText');
+
+            // Show file name
+            fileName.textContent = `📁 ${file.name}`;
+            fileName.style.display = 'inline-block';
+
+            // Show preview
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                previewImage.src = e.target.result;
+                previewImage.style.display = 'block';
+            };
+            reader.readAsDataURL(file);
+
+            statusText.textContent = '✅ Image ready. Click "Explain for me" to analyze ingredients.';
+        }
+
+        async function extractTextFromImage() {
+            if (!uploadedImageFile) return null;
+
+            const loadingText = document.getElementById('loadingText');
+            loadingText.textContent = 'Scanning ingredients from image... (First time may be slow)';
+
+            try {
+                // Pass the file directly to Tesseract
+                const { data: { text } } = await Tesseract.recognize(
+                    uploadedImageFile,
+                    'eng',
+                    {
+                        logger: m => {
+                            // Show progress for better UX
+                            if (m.status === 'recognizing text') {
+                                loadingText.textContent = `Scanning... ${Math.round(m.progress * 100)}%`;
+                            } else {
+                                loadingText.textContent = `Processing: ${m.status}`;
+                            }
+                        }
+                    }
+                );
+
+                document.getElementById('foodInput').value = text;
+                loadingText.textContent = 'Analyzing ingredients...';
+
+                // Slight delay to show completion then switch to results
+                setTimeout(() => {
+                    const result = generateAnalysis(text);
+                    currentAnalysis = result;
+                    displayResult(result);
+                }, 500);
+
+            } catch (error) {
+                console.error('OCR Error:', error);
+                loadingText.textContent = 'Error reading image.';
+
+                setTimeout(() => {
+                    document.getElementById('loadingScreen').classList.remove('active');
+                    document.getElementById('homeScreen').style.display = 'block';
+                    alert('Could not read text from image. Please ensure the image is clear or type the ingredients manually.');
+                }, 2000);
+            }
+        }
+
+        // ===== VOICE INPUT =====
+        function startVoiceInput() {
+            if (!SpeechRecognition) {
+                alert('Speech recognition not supported. Please use Chrome, Firefox, or Safari.');
+                return;
+            }
+
+            const recognition = new SpeechRecognition();
+            recognition.lang = 'en-US';
+
+            const voiceBtn = document.getElementById('voiceBtn');
+            voiceBtn.classList.add('recording');
+            voiceBtn.innerHTML = `
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+                Listening...
+            `;
+            voiceBtn.disabled = true;
+
+            const statusText = document.getElementById('statusText');
+            statusText.textContent = '🎤 Listening...';
+
+            recognition.onresult = (event) => {
+                let transcript = '';
+                for (let i = event.resultIndex; i < event.results.length; i++) {
+                    transcript += event.results[i][0].transcript;
+                }
+                document.getElementById('foodInput').value = transcript;
+                statusText.textContent = `You said: "${transcript}"`;
+            };
+
+            recognition.onerror = (event) => {
+                statusText.textContent = `❌ Error: ${event.error}`;
+                resetVoiceButton();
+            };
+
+            recognition.onend = () => {
+                resetVoiceButton();
+                setTimeout(() => {
+                    if (document.getElementById('foodInput').value.trim()) {
+                        analyzeFood();
+                    }
+                }, 500);
+            };
+
+            recognition.start();
+        }
+
+        function resetVoiceButton() {
+            const voiceBtn = document.getElementById('voiceBtn');
+            voiceBtn.classList.remove('recording');
+            voiceBtn.innerHTML = `
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+                Voice
+            `;
+            voiceBtn.disabled = false;
+        }
+
+        // ===== TEXT ANALYSIS =====
+        function handleKeyPress(event) {
+            if (event.key === 'Enter' && !event.shiftKey) {
+                event.preventDefault(); // Prevent new line if it's just enter
+                analyzeFood();
+            }
+        }
+
+        function analyzeFood() {
+            const input = document.getElementById('foodInput').value.trim();
+
+            if (!input && !uploadedImageFile) {
+                alert('Please enter a product name, speak, or upload an image.');
+                return;
+            }
+
+            document.getElementById('homeScreen').style.display = 'none';
+            document.getElementById('loadingScreen').classList.add('active');
+
+            // If image uploaded, extract text first
+            if (uploadedImageFile && !input) {
+                extractTextFromImage();
+            } else {
+                setTimeout(() => {
+                    const result = generateAnalysis(input);
+                    currentAnalysis = result;
+                    displayResult(result);
+                }, 2000);
+            }
+        }
+
+        function generateAnalysis(input) {
+            const lowerInput = input.toLowerCase();
+
+            let analysis = {
+                whatMatters: [],
+                whyItMatters: '',
+                isItOkay: [],
+                decisionHelp: '',
+                confidence: 'Medium',
+                product: input,
+                hasImage: !!uploadedImageFile
+            };
+
+            // ANALYSIS DATABASE
+            if (lowerInput.includes('maggi') || lowerInput.includes('instant noodle') || lowerInput.includes('ramen')) {
+                analysis.whatMatters = ['Sodium — very high (50-70% daily limit)', 'Refined carbs — no fiber'];
+                analysis.whyItMatters = 'High salt raises blood pressure. Simple carbs fill quickly but leave you hungry soon.';
+                analysis.isItOkay = ['⚠️ Not ideal daily', '✅ Okay as occasional snack'];
+                analysis.decisionHelp = 'Good for busy moments. Add vegetables or egg for balance.';
+                analysis.confidence = 'High';
+            }
+            else if (lowerInput.includes('coke') || lowerInput.includes('pepsi') || lowerInput.includes('soda')) {
+                analysis.whatMatters = ['Added sugar — 35-40g per can', 'Caffeine — causes crashes'];
+                analysis.whyItMatters = 'Quick energy spike then crash. Increases weight gain and dental problems.';
+                analysis.isItOkay = ['⚠️ Not ideal daily', '✅ Okay occasionally'];
+                analysis.decisionHelp = 'Treat it as dessert, not daily drink. Choose water, tea, or unsweetened drinks.';
+                analysis.confidence = 'High';
+            }
+            else if (lowerInput.includes('chips') || lowerInput.includes('cheetos') || lowerInput.includes('doritos')) {
+                analysis.whatMatters = ['Sodium — very high', 'Trans fats — low nutrition'];
+                analysis.whyItMatters = 'High salt and calories, low nutrients. Easy to overeat.';
+                analysis.isItOkay = ['⚠️ Not ideal daily', '✅ Good for parties'];
+                analysis.decisionHelp = 'Weekend treat only. For daily snacks, choose nuts, fruit, or yogurt.';
+                analysis.confidence = 'High';
+            }
+            else if (lowerInput.includes('chocolate') || lowerInput.includes('candy')) {
+                analysis.whatMatters = ['Added sugar — 15-25g per serving', 'Saturated fat — raises cholesterol'];
+                analysis.whyItMatters = 'Sugar spikes blood sugar and causes crashes. Leads to tooth decay over time.';
+                analysis.isItOkay = ['⚠️ Not ideal daily', '✅ Perfect for celebrating'];
+                analysis.decisionHelp = 'One square of dark chocolate daily is fine. Craving sweets? Try fruit or 70%+ cocoa chocolate.';
+                analysis.confidence = 'High';
+            }
+            else if (lowerInput.includes('bread') || lowerInput.includes('white bread')) {
+                analysis.whatMatters = ['Refined carbs — breaks down quickly', 'Low fiber — no lasting fullness'];
+                analysis.whyItMatters = 'Processed bread digests fast. Energy spike then crash. Whole grain is much better.';
+                analysis.isItOkay = ['⚠️ Not ideal as main choice', '✅ Okay sometimes'];
+                analysis.decisionHelp = 'Switch to whole wheat or multigrain. They keep you full longer with more nutrition.';
+                analysis.confidence = 'Medium';
+            }
+            else if (lowerInput.includes('yogurt') || lowerInput.includes('curd')) {
+                analysis.whatMatters = ['Protein — builds muscle', 'Probiotics — helps digestion'];
+                analysis.whyItMatters = 'Great snack. Protein builds muscle, probiotics support gut health.';
+                analysis.isItOkay = ['✅ Okay daily', '✅ Great choice'];
+                analysis.decisionHelp = 'Pick plain yogurt. Add fruit yourself—flavored versions have dessert-level sugar.';
+                analysis.confidence = 'High';
+            }
+            else if (lowerInput.includes('honey')) {
+                analysis.whatMatters = ['Natural sugar — still sugar', 'Trace minerals — small amounts'];
+                analysis.whyItMatters = 'Honey is natural but still mostly sugar. Body processes it like regular sugar.';
+                analysis.isItOkay = ['⚠️ Not ideal daily', '✅ Okay in small amounts'];
+                analysis.decisionHelp = 'Use sparingly. A teaspoon in tea is fine. Don\'t assume it\'s healthier than sugar.';
+                analysis.confidence = 'High';
+            }
+            else if (lowerInput.includes('juice') || lowerInput.includes('orange juice')) {
+                analysis.whatMatters = ['Natural sugar — concentrated', 'No fiber — no satiety'];
+                analysis.whyItMatters = 'Juice has as much sugar as soda without the fiber. Spikes blood sugar like soda.';
+                analysis.isItOkay = ['⚠️ Not ideal daily', '✅ Okay occasionally'];
+                analysis.decisionHelp = 'Eat whole fruit instead. Orange slices have fiber, keep you full, slow sugar absorption.';
+                analysis.confidence = 'High';
+            }
+            else if (lowerInput.includes('butter') || lowerInput.includes('ghee')) {
+                analysis.whatMatters = ['Saturated fat — high calories', 'Pure fat — small amounts go far'];
+                analysis.whyItMatters = 'Tastes great but calorie-dense. Saturated fat okay in small amounts only.';
+                analysis.isItOkay = ['⚠️ Limit quantity', '✅ Okay in moderation'];
+                analysis.decisionHelp = 'Use a teaspoon for cooking. For daily cooking, mix with oil or use less.';
+                analysis.confidence = 'Medium';
+            }
+            else if (lowerInput.includes('frozen') || lowerInput.includes('ready-made')) {
+                analysis.whatMatters = ['Sodium — very high (preserved)', 'Preservatives — added chemicals'];
+                analysis.whyItMatters = 'Convenient but high salt and low nutrition. Preservatives help them last longer.';
+                analysis.isItOkay = ['⚠️ Not ideal daily', '✅ Okay occasionally'];
+                analysis.decisionHelp = 'Fine for busy days. Most days, cook fresh. Pair with fresh vegetables.';
+                analysis.confidence = 'Medium';
+            }
+            else if (lowerInput.includes('energy drink') || lowerInput.includes('red bull')) {
+                analysis.whatMatters = ['High caffeine — 3x coffee', 'High sugar — 50-80g per can'];
+                analysis.whyItMatters = 'Extreme caffeine + sugar = energy crash and anxiety. Too much caffeine disrupts sleep.';
+                analysis.isItOkay = ['🔴 Limit or avoid', '⚠️ Not ideal regularly'];
+                analysis.decisionHelp = 'Occasional boost is okay. Don\'t make a habit. Water and sleep are better energy sources.';
+                analysis.confidence = 'High';
+            }
+            else if (lowerInput.includes('protein') || lowerInput.includes('shake')) {
+                analysis.whatMatters = ['Protein — helps muscle recovery', 'Added sugars — check label'];
+                analysis.whyItMatters = 'Helpful after workouts for muscle recovery. Many have hidden sugar—check labels.';
+                analysis.isItOkay = ['✅ Okay post-workout', '⚠️ Not daily replacement'];
+                analysis.decisionHelp = 'Use after exercise only. Whole foods (eggs, yogurt, chicken) more filling and nutritious.';
+                analysis.confidence = 'Medium';
+            }
+            else if (lowerInput.includes('diet') || lowerInput.includes('zero sugar')) {
+                analysis.whatMatters = ['Artificial sweetener — no calories', 'No sugar — but doesn\'t reduce cravings'];
+                analysis.whyItMatters = 'Safe in small amounts. Doesn\'t spike blood sugar. But doesn\'t help reduce sweet cravings.';
+                analysis.isItOkay = ['✅ Okay occasionally', '⚠️ Not ideal daily'];
+                analysis.decisionHelp = 'Better than regular soda. Best choices: water, tea, coffee. Help taste buds adjust to less sweetness.';
+                analysis.confidence = 'Medium';
+            }
+            else {
+                analysis.whatMatters = ['Need more details', 'Specific product names work best'];
+                analysis.whyItMatters = 'I work best with specific product names or ingredient lists. More details = better analysis.';
+                analysis.isItOkay = ['⚠️ Can\'t say without info', '✅ Ask again with details'];
+                analysis.decisionHelp = 'Share the exact product name, brand, or paste the ingredient list from the package.';
+                analysis.confidence = 'Low';
+            }
+
+            return analysis;
+        }
+
+        function displayResult(analysis) {
+            document.getElementById('loadingScreen').classList.remove('active');
+            document.getElementById('resultScreen').classList.add('active');
+
+            // Show image if uploaded
+            if (analysis.hasImage && uploadedImageFile) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    document.getElementById('resultImage').src = e.target.result;
+                    document.getElementById('resultImage').style.display = 'block';
+                };
+                reader.readAsDataURL(uploadedImageFile);
+            }
+
+            let html = `
+                <div class="card blue">
+                    <h3>What matters here</h3>
+                    <ul>
+                        ${analysis.whatMatters.map(item => `<li>${item}</li>`).join('')}
+                    </ul>
+                </div>
+
+                <div class="card yellow">
+                    <h3>Why it matters</h3>
+                    <p>${analysis.whyItMatters}</p>
+                </div>
+
+                <div class="card green">
+                    <h3>Is it okay?</h3>
+                    <div class="badge-group">
+                        ${analysis.isItOkay.map(item => `<div class="badge">${item}</div>`).join('')}
+                    </div>
+                </div>
+
+                <div class="card purple">
+                    <h3>Decision help</h3>
+                    <p>${analysis.decisionHelp}</p>
+                </div>
+
+                <p class="confidence-text">Confidence: ${analysis.confidence}</p>
+            `;
+
+            document.getElementById('resultContent').innerHTML = html;
+        }
+
+        // ===== VOICE OUTPUT =====
+        function speakResult() {
+            if (!synth || !currentAnalysis) return;
+
+            synth.cancel();
+
+            const voiceOutputBtn = document.getElementById('voiceOutputBtn');
+            voiceOutputBtn.classList.add('playing');
+            voiceOutputBtn.textContent = '🔊 Playing...';
+
+            const fullText = `
+                I'm analyzing ${currentAnalysis.product}. 
+                Here's what matters: ${currentAnalysis.whatMatters.join('. ')}
+                Why it matters: ${currentAnalysis.whyItMatters}
+                ${currentAnalysis.decisionHelp}
+            `;
+
+            const utterance = new SpeechSynthesisUtterance(fullText);
+            utterance.rate = 0.95;
+            utterance.pitch = 1;
+            utterance.volume = 1;
+
+            utterance.onend = () => {
+                voiceOutputBtn.classList.remove('playing');
+                voiceOutputBtn.textContent = '🔊 Hear';
+            };
+
+            synth.speak(utterance);
+        }
+
+        function goBack() {
+            synth.cancel();
+            document.getElementById('resultScreen').classList.remove('active');
+            document.getElementById('homeScreen').style.display = 'block';
+            document.getElementById('homeScreen').style.opacity = '0';
+            setTimeout(() => { document.getElementById('homeScreen').style.opacity = '1'; }, 50);
+
+            document.getElementById('foodInput').value = '';
+            document.getElementById('foodInput').focus();
+            document.getElementById('statusText').textContent = '';
+            document.getElementById('fileName').style.display = 'none';
+            document.getElementById('fileName').textContent = '';
+            document.getElementById('previewImage').style.display = 'none';
+            document.getElementById('resultImage').style.display = 'none';
+            uploadedImageFile = null;
+
+            const voiceOutputBtn = document.getElementById('voiceOutputBtn');
+            voiceOutputBtn.classList.remove('playing');
+            voiceOutputBtn.textContent = '🔊 Hear';
+        }
+
+        // ===== PWA SETUP =====
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('sw.js').catch(err => console.log('SW registration failed'));
+        }
+    </script>
+</body>
+
+</html>
